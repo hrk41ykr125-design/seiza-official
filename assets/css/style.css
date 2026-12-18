@@ -20,6 +20,13 @@
   --border-strong: rgba(30, 36, 43, 0.24);
   --border-white: rgba(255, 255, 255, 0.35);
 
+  /* Time-of-day dynamic tokens (Default: Day) */
+  --kv-img: url('../img/kv-mist.webp');
+  --kv-pos: 62% center;
+  --sidebar-bg: linear-gradient(180deg, #9eb8c7 0%, #abc3d0 58%, #b9ced9 100%);
+  --movie-bg: linear-gradient(180deg, #86a3b5 0%, #9ab5c4 52%, #b9cdd9 100%);
+  --shop-band-bg: linear-gradient(180deg, #8aa6b8 0%, #a8c0ce 65%, #e6eef3 100%);
+
   --sidebar-w: 60px;
   --sp-header-h: 60px;
 
@@ -28,6 +35,51 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Time-of-Day Theme Variants (Morning / Day / Evening / Night) */
+html[data-time="morning"] {
+  --accent: #9cb7c9;
+  --accent-deep: #5a87a3;
+  --accent-hover: #426c87;
+  --kv-img: url('../img/kv-morning.jpg');
+  --kv-pos: 62% center;
+  --sidebar-bg: linear-gradient(180deg, #a2bccd 0%, #b3c9d8 58%, #c6d7e3 100%);
+  --movie-bg: linear-gradient(180deg, #8aa7ba 0%, #a5becf 55%, #c5d6e2 100%);
+  --shop-band-bg: linear-gradient(180deg, #95b1c4 0%, #b6cbd9 65%, #eaf1f6 100%);
+}
+
+html[data-time="day"] {
+  --accent: #9ab5c4;
+  --accent-deep: #5a87a0;
+  --accent-hover: #426980;
+  --kv-img: url('../img/kv-mist.webp');
+  --kv-pos: 62% center;
+  --sidebar-bg: linear-gradient(180deg, #9eb8c7 0%, #abc3d0 58%, #b9ced9 100%);
+  --movie-bg: linear-gradient(180deg, #86a3b5 0%, #9ab5c4 52%, #b9cdd9 100%);
+  --shop-band-bg: linear-gradient(180deg, #8aa6b8 0%, #a8c0ce 65%, #e6eef3 100%);
+}
+
+html[data-time="evening"] {
+  --accent: #a6a7bc;
+  --accent-deep: #6b7291;
+  --accent-hover: #535975;
+  --kv-img: url('../img/kv-evening.jpg');
+  --kv-pos: 62% center;
+  --sidebar-bg: linear-gradient(180deg, #9ea3b8 0%, #b1b0c3 58%, #c7bfc9 100%);
+  --movie-bg: linear-gradient(180deg, #8a8fa8 0%, #a7a5ba 52%, #cbc2cc 100%);
+  --shop-band-bg: linear-gradient(180deg, #9598b0 0%, #b6b1c2 65%, #efeae9 100%);
+}
+
+html[data-time="night"] {
+  --accent: #6c8599;
+  --accent-deep: #4e6e85;
+  --accent-hover: #3b566b;
+  --kv-img: url('../../bg.webp');
+  --kv-pos: center 42%;
+  --sidebar-bg: linear-gradient(180deg, #4f6980 0%, #647f96 55%, #7c97ad 100%);
+  --movie-bg: linear-gradient(180deg, #1b2c42 0%, #344c66 55%, #6a839a 100%);
+  --shop-band-bg: linear-gradient(180deg, #21344c 0%, #4a657d 65%, #d6e0e8 100%);
 }
 
 /* Reset & Base */
@@ -277,13 +329,13 @@ body.is-leaving .page-curtain {
   left: 0;
   width: var(--sidebar-w);
   height: 100vh;
-  background: linear-gradient(180deg, #9eb8c7 0%, #abc3d0 58%, #b9ced9 100%);
+  background: var(--sidebar-bg);
   z-index: 500;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  transition: background-color 0.4s ease;
+  transition: background 0.6s ease, background-color 0.6s ease;
 }
 
 .menu-toggle {
@@ -768,11 +820,15 @@ body.page-top:not(.is-loaded) .fixed-sns-box {
 .kv-bg-img {
   width: 100%;
   height: 100%;
-  background-image: url('../img/kv-mist.webp');
+  background-image: var(--kv-img);
   background-size: cover;
-  background-position: 62% center;
+  background-position: var(--kv-pos);
   transform: scale(1.04);
-  transition: transform 2.2s var(--ease-out);
+  transition: transform 2.2s var(--ease-out), opacity 0.45s ease, filter 0.8s ease;
+}
+
+.kv-bg-img.is-switching {
+  opacity: 0.25;
 }
 
 body.is-loaded .kv-bg-img {
@@ -788,6 +844,7 @@ body.is-loaded .kv-bg-img {
     linear-gradient(to right, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.52) 22%, rgba(255, 255, 255, 0) 48%),
     linear-gradient(to top, #ffffff 0%, rgba(255, 255, 255, 0.72) 10%, rgba(255, 255, 255, 0) 28%);
   pointer-events: none;
+  transition: background 0.8s ease;
 }
 
 /* Subtle breathing star canvas */
@@ -877,6 +934,136 @@ body.is-loaded .kv-top-util {
 .kv-util-link svg {
   width: 12px;
   height: 12px;
+}
+
+/* Minimal Time-of-Day Switcher (Yorushika top-right utility aesthetic) */
+.time-switcher {
+  position: relative;
+}
+
+.time-switch-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-en);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--ink-mid);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(30, 36, 43, 0.24);
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.time-switch-trigger:hover {
+  color: var(--accent-deep);
+  border-bottom-color: var(--accent-deep);
+}
+
+.time-switch-star {
+  width: 10px;
+  height: 10px;
+  color: var(--accent-deep);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.time-switcher.is-open .time-switch-star {
+  transform: rotate(45deg);
+}
+
+.time-switch-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 168px;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  padding: 6px 0;
+  box-shadow: 0 14px 34px rgba(11, 22, 40, 0.08);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-out), visibility 0.25s ease;
+  z-index: 60;
+}
+
+.time-switcher.is-open .time-switch-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.time-switch-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  font-family: var(--font-en);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: var(--ink-mid);
+  text-align: left;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.time-switch-option:hover {
+  background-color: var(--bg-soft);
+  color: var(--ink);
+}
+
+.time-switch-option.is-active {
+  color: var(--accent-deep);
+  font-weight: 500;
+}
+
+.time-switch-ja {
+  font-family: var(--font-ja);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.time-switch-divider {
+  height: 1px;
+  margin: 4px 12px;
+  background-color: var(--border);
+}
+
+/* Drawer Time Switcher Pills */
+.nav-drawer-time {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.nav-drawer-time-label {
+  font-family: var(--font-en);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  opacity: 0.72;
+  margin-right: 4px;
+}
+
+.drawer-time-btn {
+  font-family: var(--font-en);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.drawer-time-btn:hover,
+.drawer-time-btn.is-active {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--accent-deep);
 }
 
 /* Center-Lower Poetic Statement inside KV (Editorial Ink on White Mist) */
@@ -1423,7 +1610,7 @@ body.is-loaded .bnr-track {
   position: relative;
   padding: 104px 0 88px;
   overflow: hidden;
-  background: linear-gradient(180deg, #86a3b5 0%, #9ab5c4 52%, #b9cdd9 100%);
+  background: var(--movie-bg);
 }
 
 .movie-bg-layer {
@@ -1437,13 +1624,14 @@ body.is-loaded .bnr-track {
   display: block;
   width: 100%;
   height: 100%;
-  background-image: url('../img/kv-mist.webp');
+  background-image: var(--kv-img);
   background-size: cover;
   background-position: 60% center;
   filter: blur(7px) contrast(1.04);
   transform: scale(1.06);
   opacity: 0.45;
   mix-blend-mode: soft-light;
+  transition: opacity 0.6s ease, filter 0.6s ease;
 }
 
 /* Bottom white band spanning behind lower half of the movie carousel */
@@ -2511,14 +2699,14 @@ body.is-loaded .bnr-track {
   position: relative;
   height: 310px;
   overflow: hidden;
-  background: linear-gradient(180deg, #8aa6b8 0%, #a8c0ce 65%, #e6eef3 100%);
+  background: var(--shop-band-bg);
 }
 
 .shop-hero-band::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('../img/kv-mist.webp');
+  background-image: var(--kv-img);
   background-size: cover;
   background-position: 60% center;
   filter: blur(5px);
@@ -2950,6 +3138,7 @@ body.is-loaded .bnr-track {
   .kv-top-util {
     top: 20px;
     right: 20px;
+    gap: 18px;
   }
 
   .kv-statement {
@@ -3115,6 +3304,112 @@ body.is-loaded .bnr-track {
   .article-specs {
     padding: 22px 20px;
   }
+}
+
+/* ==========================================================================
+   NIGHT THEME OVERRIDES (Original Starry Night bg.webp + Softly Blurred Edges)
+   ========================================================================== */
+
+html[data-time="night"] .section--keyvisual {
+  background-color: #102036;
+}
+
+html[data-time="night"] .kv-bg-img {
+  filter: brightness(0.96) saturate(0.94);
+}
+
+/* Softly feather top, left sidebar edge, and bottom transition into white content */
+html[data-time="night"] .kv-bg-veil {
+  background:
+    linear-gradient(to bottom, rgba(226, 236, 245, 0.34) 0%, rgba(120, 148, 170, 0.2) 11%, rgba(11, 22, 40, 0) 27%),
+    linear-gradient(to right, rgba(100, 127, 150, 0.52) 0%, rgba(100, 127, 150, 0.22) 10%, rgba(11, 22, 40, 0) 24%),
+    linear-gradient(to top, #ffffff 0%, rgba(236, 242, 247, 0.82) 8%, rgba(118, 145, 168, 0.34) 19%, rgba(11, 22, 40, 0) 34%);
+}
+
+html[data-time="night"] .kv-logo-box {
+  background: radial-gradient(circle at center, rgba(16, 32, 54, 0.34) 0%, rgba(16, 32, 54, 0) 74%);
+}
+
+html[data-time="night"] .kv-logo-box img {
+  filter: drop-shadow(0 2px 16px rgba(196, 222, 244, 0.36));
+  opacity: 0.96;
+}
+
+html[data-time="night"] .kv-util-link,
+html[data-time="night"] .time-switch-trigger {
+  color: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.42);
+  text-shadow: 0 1px 12px rgba(8, 18, 34, 0.55);
+}
+
+html[data-time="night"] .kv-util-link:hover,
+html[data-time="night"] .time-switch-trigger:hover {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+html[data-time="night"] .time-switch-star {
+  color: #d6e6f4;
+}
+
+html[data-time="night"] .kv-statement {
+  color: #ffffff;
+}
+
+html[data-time="night"] .kv-eyebrow {
+  color: rgba(214, 230, 244, 0.9);
+}
+
+html[data-time="night"] .kv-eyebrow::before {
+  background-color: rgba(214, 230, 244, 0.65);
+}
+
+html[data-time="night"] .kv-catch {
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgba(8, 18, 34, 0.72);
+}
+
+html[data-time="night"] .kv-scroll {
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 24%, rgba(255, 255, 255, 0.64) 72%, rgba(255, 255, 255, 0) 100%);
+}
+
+html[data-time="night"] .movie-bg-layer span {
+  background-position: center;
+  opacity: 0.54;
+  mix-blend-mode: normal;
+  filter: blur(8px) brightness(0.66);
+}
+
+html[data-time="night"] .shop-hero-band::before {
+  background-position: center;
+  opacity: 0.68;
+  mix-blend-mode: normal;
+  filter: blur(7px) brightness(0.74);
+}
+
+html[data-time="night"] .sub-header--transparent {
+  background: linear-gradient(to bottom, rgba(16, 30, 48, 0.44) 0%, rgba(16, 30, 48, 0) 100%);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+html[data-time="night"] .sub-header--transparent .sub-header-brand img {
+  filter: none;
+  opacity: 0.94;
+}
+
+html[data-time="night"] .sub-header--transparent .sub-header-crumb,
+html[data-time="night"] .sub-header--transparent .sub-header-nav a {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-time="night"] .sub-header--transparent .sub-header-nav a:hover,
+html[data-time="night"] .sub-header--transparent .sub-header-nav a.is-active {
+  color: #ffffff;
+}
+
+html[data-time="night"] .sub-header--transparent .sub-header-nav a.is-active::after {
+  background-color: #ffffff;
 }
 
 /* Reduced Motion Respect */

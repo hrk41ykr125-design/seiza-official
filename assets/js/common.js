@@ -201,6 +201,14 @@
           </ul>
         </div>
         <div class="nav-drawer-footer">
+          <div class="nav-drawer-time" aria-label="時間帯テーマ切替">
+            <span class="nav-drawer-time-label">SKY</span>
+            <button type="button" class="drawer-time-btn" data-set-time="auto">AUTO</button>
+            <button type="button" class="drawer-time-btn" data-set-time="morning">朝</button>
+            <button type="button" class="drawer-time-btn" data-set-time="day">昼</button>
+            <button type="button" class="drawer-time-btn" data-set-time="evening">夕</button>
+            <button type="button" class="drawer-time-btn" data-set-time="night">夜</button>
+          </div>
           <div class="nav-drawer-sns">
             ${snsIconsHtml('nav-drawer-sns-link')}
           </div>
@@ -495,6 +503,109 @@
     return `https://img.youtube.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
   }
 
+  // Time-of-Day Theme Switcher & Live System Clock Sync
+  function bindTimeTheme() {
+    const T = window.SeizaTime;
+    if (!T) return;
+
+    const LABELS = {
+      morning: 'MORNING',
+      day: 'DAY',
+      evening: 'EVENING',
+      night: 'NIGHT'
+    };
+
+    const KV_ALTS = {
+      morning: '淡い朝霧と夜明けの光、静かな湖面',
+      day: '淡い星霧の空と三日月、静かな湖面',
+      evening: '薄茜と藤紫の夕暮れの空、細い三日月と一番星、静かな湖面',
+      night: '満天の星空と三日月、星を映す静かな湖面'
+    };
+
+    const switcher = document.getElementById('time-switcher');
+    const triggerBtn = document.getElementById('time-switch-trigger');
+    const triggerLabel = document.getElementById('time-switch-label');
+    const kvBg = document.querySelector('.kv-bg-img');
+
+    function syncUI() {
+      const currentTime = T.getTime();
+      const currentMode = T.getMode();
+      const activeKey = currentMode === 'auto' ? 'auto' : currentTime;
+
+      if (triggerLabel) {
+        triggerLabel.textContent = LABELS[currentTime] || 'DAY';
+      }
+      if (kvBg && KV_ALTS[currentTime]) {
+        kvBg.setAttribute('aria-label', KV_ALTS[currentTime]);
+      }
+
+      document.querySelectorAll('[data-set-time]').forEach((btn) => {
+        const val = btn.dataset.setTime;
+        const isActive = val === activeKey;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    function applyWithFade(nextVal) {
+      if (kvBg) {
+        kvBg.classList.add('is-switching');
+        setTimeout(() => {
+          T.setTime(nextVal === 'auto' ? null : nextVal);
+          requestAnimationFrame(() => kvBg.classList.remove('is-switching'));
+        }, 160);
+      } else {
+        T.setTime(nextVal === 'auto' ? null : nextVal);
+      }
+    }
+
+    if (switcher && triggerBtn) {
+      triggerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = !switcher.classList.contains('is-open');
+        switcher.classList.toggle('is-open', open);
+        triggerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!switcher.contains(e.target)) {
+          switcher.classList.remove('is-open');
+          triggerBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && switcher.classList.contains('is-open')) {
+          switcher.classList.remove('is-open');
+          triggerBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-set-time]');
+      if (!btn) return;
+      applyWithFade(btn.dataset.setTime);
+      if (switcher && triggerBtn) {
+        switcher.classList.remove('is-open');
+        triggerBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    window.addEventListener('seiza:timechange', syncUI);
+    syncUI();
+
+    // Auto-update when system clock crosses morning/day/evening/night boundary
+    setInterval(() => {
+      if (T.getMode() === 'auto') {
+        const detected = T.detectSystemTime();
+        if (detected !== T.getTime()) {
+          applyWithFade('auto');
+        }
+      }
+    }, 60000);
+  }
+
   // Expose public helpers
   window.SeizaUI = {
     BASE,
@@ -518,6 +629,7 @@
     bindMenu();
     bindPageTransitions();
     bindMediaDelegates();
+    bindTimeTheme();
     observeInview();
   });
 })();

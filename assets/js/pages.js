@@ -88,6 +88,64 @@
     let stars = [];
     let rafId = null;
 
+    function getCurrentTime() {
+      return document.documentElement.dataset.time || 'day';
+    }
+
+    function getPalette(timeKey) {
+      if (timeKey === 'night') {
+        return {
+          dot: [236, 244, 252],
+          cross: [218, 234, 246],
+          baseAlpha: 0.14,
+          ampAlpha: 0.34,
+          crossThreshold: 0.36
+        };
+      }
+      if (timeKey === 'evening') {
+        return {
+          dot: [118, 120, 156],
+          cross: [188, 162, 148],
+          baseAlpha: 0.08,
+          ampAlpha: 0.22,
+          crossThreshold: 0.24
+        };
+      }
+      if (timeKey === 'morning') {
+        return {
+          dot: [122, 162, 188],
+          cross: [188, 174, 156],
+          baseAlpha: 0.06,
+          ampAlpha: 0.16,
+          crossThreshold: 0.18
+        };
+      }
+      // day
+      return {
+        dot: [90, 135, 160],
+        cross: [110, 152, 178],
+        baseAlpha: 0.08,
+        ampAlpha: 0.22,
+        crossThreshold: 0.26
+      };
+    }
+
+    function buildStars() {
+      const isNight = getCurrentTime() === 'night';
+      const count = isNight
+        ? Math.min(46, Math.max(22, Math.floor((width * height) / 27000)))
+        : Math.min(34, Math.max(16, Math.floor((width * height) / 36000)));
+
+      stars = Array.from({ length: count }, () => ({
+        x: isNight ? Math.random() * width : width * (0.34 + Math.random() * 0.62),
+        y: isNight ? Math.random() * height * 0.72 : height * (0.12 + Math.random() * 0.56),
+        r: Math.random() * 1.45 + 0.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.011 + 0.004,
+        isCross: Math.random() > (isNight ? 0.78 : 0.72)
+      }));
+    }
+
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.clientWidth;
@@ -95,31 +153,23 @@
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const count = Math.min(34, Math.max(16, Math.floor((width * height) / 36000)));
-      stars = Array.from({ length: count }, () => ({
-        x: width * (0.34 + Math.random() * 0.62),
-        y: height * (0.12 + Math.random() * 0.56),
-        r: Math.random() * 1.45 + 0.65,
-        phase: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.01 + 0.004,
-        isCross: Math.random() > 0.72
-      }));
+      buildStars();
     }
 
     function draw() {
       ctx.clearRect(0, 0, width, height);
+      const pal = getPalette(getCurrentTime());
       for (const s of stars) {
         s.phase += s.speed;
-        const alpha = 0.08 + (Math.sin(s.phase) + 1) * 0.22;
-        ctx.fillStyle = `rgba(90, 135, 160, ${alpha.toFixed(3)})`;
+        const alpha = pal.baseAlpha + (Math.sin(s.phase) + 1) * pal.ampAlpha;
+        ctx.fillStyle = `rgba(${pal.dot[0]}, ${pal.dot[1]}, ${pal.dot[2]}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
 
-        if (s.isCross && alpha > 0.26) {
+        if (s.isCross && alpha > pal.crossThreshold) {
           const arm = s.r * 4.4;
-          ctx.strokeStyle = `rgba(110, 152, 178, ${(alpha * 0.55).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${pal.cross[0]}, ${pal.cross[1]}, ${pal.cross[2]}, ${(alpha * 0.55).toFixed(3)})`;
           ctx.lineWidth = 0.7;
           ctx.beginPath();
           ctx.moveTo(s.x - arm, s.y);
@@ -135,6 +185,7 @@
     resize();
     draw();
     window.addEventListener('resize', resize);
+    window.addEventListener('seiza:timechange', buildStars);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && rafId) {
         cancelAnimationFrame(rafId);
